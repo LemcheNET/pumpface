@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 380" width="420" height="380" role="img" aria-label="pumpface — Open Source Linux">
+  <defs>
+    <linearGradient id="pfsl-bezel" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#121926"/>
+    </linearGradient>
+    <linearGradient id="pfsl-screen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#121926"/>
+    </linearGradient>
+    <linearGradient id="pfsl-pipe" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#64748B"/>
+      <stop offset="50%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+    <linearGradient id="pfsl-glow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00FF88"/>
+      <stop offset="100%" stop-color="#00F5D4"/>
+    </linearGradient>
+    <filter id="pfsl-neon" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="3.2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    
+  </defs>
+  <g transform="translate(132, 16) scale(0.92)">
+    <!-- Right-side AIO cooling tube fittings -->
+    <!-- Upper fitting -->
+    <path d="M 135 84 L 146 84 Q 156 84 156 74 L 156 44" fill="none" stroke="url(#pfsl-pipe)" stroke-width="11" stroke-linecap="butt" stroke-linejoin="round"/>
+    <rect x="135" y="75" width="7" height="18" rx="2" fill="#334155" stroke="#1E293B" stroke-width="1.2"/>
+    <rect x="148" y="48" width="16" height="8" rx="2.5" fill="#334155" stroke="#1E293B" stroke-width="1.2"/>
+    <!-- Lower fitting -->
+    <path d="M 135 154 L 146 154 Q 156 154 156 164 L 156 196" fill="none" stroke="url(#pfsl-pipe)" stroke-width="11" stroke-linecap="butt" stroke-linejoin="round"/>
+    <rect x="135" y="145" width="7" height="18" rx="2" fill="#334155" stroke="#1E293B" stroke-width="1.2"/>
+    <rect x="148" y="182" width="16" height="8" rx="2.5" fill="#334155" stroke="#1E293B" stroke-width="1.2"/>
+
+    <!-- 9:16 Portrait LCD Housing (117 x 208 = exact 9:16) -->
+    <rect x="18" y="16" width="117" height="208" rx="22" fill="url(#pfsl-screen)" stroke="url(#pfsl-bezel)" stroke-width="6.5"/>
+    <!-- Inner screen bezel -->
+    <rect x="27" y="25" width="99" height="190" rx="14" fill="none" stroke="#475569" stroke-width="1.6"/>
+
+    <!-- Left Gauge Eye (cx=54, cy=105, r=14) -->
+    <path d="M 43.5 114.2 A 14 14 0 1 1 64.5 114.2" fill="none" stroke="#263449" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M 43.5 114.2 A 14 14 0 1 1 64.8 96.2" fill="none" stroke="url(#pfsl-glow)" stroke-width="4.5" stroke-linecap="round" filter="url(#pfsl-neon)"/>
+    <line x1="54" y1="105" x2="61.5" y2="99.5" stroke="#00F5D4" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="54" cy="105" r="2.6" fill="#00FF88"/>
+
+    <!-- Right Gauge Eye (cx=99, cy=105, r=14) -->
+    <path d="M 88.5 114.2 A 14 14 0 1 1 109.5 114.2" fill="none" stroke="#263449" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M 88.5 114.2 A 14 14 0 1 1 109.8 96.2" fill="none" stroke="url(#pfsl-glow)" stroke-width="4.5" stroke-linecap="round" filter="url(#pfsl-neon)"/>
+    <line x1="99" y1="105" x2="106.5" y2="99.5" stroke="#00F5D4" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="99" cy="105" r="2.6" fill="#00FF88"/>
+
+    <!-- Sensor Dots / Cheeks -->
+    <circle cx="66" cy="133" r="3.4" fill="#00F5D4" filter="url(#pfsl-neon)"/>
+    <circle cx="87" cy="133" r="3.4" fill="#00F5D4" filter="url(#pfsl-neon)"/>
+
+    <!-- Neon Emerald Smile Arc -->
+    <path d="M 48 147 Q 76.5 170 105 147" fill="none" stroke="url(#pfsl-glow)" stroke-width="5.5" stroke-linecap="round" filter="url(#pfsl-neon)"/>
+  </g>
+  <g font-family="'Inter', 'Plus Jakarta Sans', 'Cantarell', 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" text-anchor="middle">
+    <text x="210" y="302" font-size="64" font-weight="700" letter-spacing="-1.8" fill="#121926">pumpface</text>
+    <text x="210" y="336" font-size="16" font-weight="600" letter-spacing="3.5" fill="#475569">OPEN SOURCE • LINUX</text>
+  </g>
+</svg>

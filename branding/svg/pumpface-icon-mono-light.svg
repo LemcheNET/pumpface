@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 240" width="180" height="240" role="img" aria-label="pumpface icon (Monochrome Light)">
+  <g fill="none" stroke="#F8FAFC" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Upper fitting -->
+    <path d="M 135 84 L 146 84 Q 156 84 156 74 L 156 46" stroke-width="9"/>
+    <line x1="149" y1="53" x2="163" y2="53" stroke-width="5"/>
+    <!-- Lower fitting -->
+    <path d="M 135 154 L 146 154 Q 156 154 156 164 L 156 194" stroke-width="9"/>
+    <line x1="149" y1="186" x2="163" y2="186" stroke-width="5"/>
+
+    <!-- 9:16 Portrait LCD Housing -->
+    <rect x="18" y="16" width="117" height="208" rx="22" stroke-width="8"/>
+
+    <!-- Left Gauge Eye -->
+    <path d="M 43.5 114.2 A 14 14 0 1 1 64.8 96.2" stroke-width="5.5"/>
+    <line x1="54" y1="105" x2="61.5" y2="99.5" stroke-width="3"/>
+    <circle cx="54" cy="105" r="2.5" fill="#F8FAFC" stroke="none"/>
+
+    <!-- Right Gauge Eye -->
+    <path d="M 88.5 114.2 A 14 14 0 1 1 109.8 96.2" stroke-width="5.5"/>
+    <line x1="99" y1="105" x2="106.5" y2="99.5" stroke-width="3"/>
+    <circle cx="99" cy="105" r="2.5" fill="#F8FAFC" stroke="none"/>
+
+    <!-- Sensor Dots -->
+    <circle cx="66" cy="133" r="3.8" fill="#F8FAFC" stroke="none"/>
+    <circle cx="87" cy="133" r="3.8" fill="#F8FAFC" stroke="none"/>
+
+    <!-- Smile Arc -->
+    <path d="M 48 147 Q 76.5 170 105 147" stroke-width="6"/>
+  </g>
+</svg>
