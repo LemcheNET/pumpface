@@ -63,7 +63,6 @@ Push a branch and open a pull request to `main`. It can merge when:
 | `Build and smoke-test .deb` | builds the package, installs it with apt, draws a picture with both programs, starts the service, purges it |
 | `dependency-review` | no new dependency with a known vulnerability or a non-open-source licence |
 | CodeQL: `analyze (actions)`, `analyze (python)`, `analyze (rust)` | code scanning, no new error or high-severity alert |
-| SonarQube Cloud | the quality gate on new code |
 
 The branch rules also require signed commits, a linear history (squash or rebase, no merge
 commits) and resolved conversations.

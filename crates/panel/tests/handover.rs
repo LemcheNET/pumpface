@@ -73,6 +73,8 @@ fn refuses_a_folder_others_can_open() {
 fn the_socket_lets_in_the_owner_or_the_group() {
     for (access, mode) in [(Access::Owner, 0o600), (Access::Group, 0o660)] {
         let folder = tempfile::tempdir().unwrap();
+        // Not what the umask of whoever runs the test makes of it.
+        fs::set_permissions(folder.path(), fs::Permissions::from_mode(0o700)).unwrap();
         let path = folder.path().join("handover.sock");
         let listener = Listener::bind(&path, access).unwrap();
         let found = path.symlink_metadata().unwrap().permissions().mode();

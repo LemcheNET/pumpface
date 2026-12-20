@@ -41,12 +41,11 @@ Every `.deb` comes from the `Release` workflow on `main`, never from a laptop:
 ## How the repository is protected
 
 - `main` takes changes only through pull requests, with signed commits that carry a DCO sign-off,
-  a linear history, and passing tests, fuzzing, library audit, package build, CodeQL, dependency review and SonarQube Cloud
-  checks. Release tags `v*` cannot be moved or deleted.
+  a linear history, and passing tests, fuzzing, library audit, package build, CodeQL
+  and dependency review. Release tags `v*` cannot be moved or deleted.
 - Secret scanning with push protection, Dependabot alerts and security updates, and weekly
   Dependabot updates of the pinned actions and the Rust libraries.
 - Every action is pinned to a commit SHA, and workflow tokens are read-only unless a job needs
   more. Only the job that publishes the release can write.
-- [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/LemcheNET/pumpface) and
-  [SonarQube Cloud](https://sonarcloud.io/project/overview?id=LemcheNET_pumpface) check the repository
-  continuously.
+- [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/LemcheNET/pumpface) checks the
+  repository continuously.
