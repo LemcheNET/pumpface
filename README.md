@@ -17,8 +17,8 @@
 </p>
 
 > [!IMPORTANT]
-> pumpface is in early development and **not released yet**. It also needs a change to how the computer
-> starts, which the package does not make for you. See [Requirements](#requirements) and
+> pumpface is in early development and has been **tested on one computer**. It also needs a change to how
+> the computer starts, which the package does not make for you. See [Requirements](#requirements) and
 > [Status](#status).
 
 pumpface is an independent project, not made, endorsed or supported by Corsair.
@@ -87,7 +87,7 @@ behind it.
 
 ## Install
 
-**With apt**, from the first release on. Add the
+**With apt**. Add the
 [repository of all LemcheNET products](https://products.lemche.net/#apt) once, then install:
 
 ```bash
@@ -96,7 +96,7 @@ sudo apt install /tmp/lemchenet-archive-keyring.deb
 sudo apt update && sudo apt install pumpface
 ```
 
-**From source**, today. This needs the tools under [Development](#development) and
+**From source.** This needs the tools under [Development](#development) and
 [nfpm](https://nfpm.goreleaser.com):
 
 ```bash
