@@ -277,17 +277,18 @@ Tested on Kubuntu 26.04 with KWin 6.6.7, a Radeon RX 7900 XTX and Rust 1.99.1, o
 | `make fuzz` | All eight targets for 20 minutes without a crash, about 120 million inputs, and one more minute after the date library was replaced. An earlier round found a crash on a damaged PNG file, which is fixed and has a test |
 | `make audit` | No known vulnerability, and no licence outside the list in `deny.toml`. `ttf-parser` is no longer maintained; `deny.toml` says why it is accepted |
 | GitHub | The tests, a minute of fuzzing per target, the audit and the package build pass there. Everything except the designer also passes with Rust 1.93 |
+| The group | After a restart of the computer, the login screen and the desktop session both handed over the panel as members of `pumpface`. The picture was confirmed by eye in both. The panel was dark for a few seconds at login, while one session handed over to the other |
 | The package | Installed and turned on with `pumpface-setup` on the real system. In a container with systemd: installed, reinstalled and purged, and only a member of the group could connect |
 
-**Untested:** the panel with the group `pumpface`, which needs a restart of the computer first; making a
-release; the designer with Rust 1.93, the oldest version the project claims; other panels, graphics cards and
-desktops.
+**Untested:** making a release; the designer with Rust 1.93, the oldest version the project claims; other
+panels, graphics cards and desktops.
 
 **Not written yet:** scales, warning limits and the order of widgets in the designer; setting the panel's
 EDID on other computers.
 
-**Not explained yet:** three early runs of `pumpfaced` reached their memory limit of 256 MB, all three ended
-by a restart of the service. Other runs stayed below 20 MB.
+**Memory:** `pumpfaced` itself uses about 17 MB. At start it reads every installed font, so after a restart of
+the computer systemd can show it at its limit of 256 MB. The rest is file cache, which Linux frees when it
+needs the memory.
 
 ## Licence
 
