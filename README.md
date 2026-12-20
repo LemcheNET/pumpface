@@ -277,7 +277,7 @@ Tested on Kubuntu 26.04 with KWin 6.6.7, a Radeon RX 7900 XTX and Rust 1.99.1, o
 | `make fuzz` | All eight targets for 20 minutes without a crash, about 120 million inputs, and one more minute after the date library was replaced. An earlier round found a crash on a damaged PNG file, which is fixed and has a test |
 | `make audit` | No known vulnerability, and no licence outside the list in `deny.toml`. `ttf-parser` is no longer maintained; `deny.toml` says why it is accepted |
 | GitHub | The tests, a minute of fuzzing per target, the audit and the package build pass there. Everything except the designer also passes with Rust 1.93 |
-| The group | After a restart of the computer, the login screen and the desktop session both handed over the panel as members of `pumpface`, and `pumpfaced` drew on it (from the logs) |
+| The group | After a restart of the computer, the login screen and the desktop session both handed over the panel as members of `pumpface`. The picture was confirmed by eye in both. The panel was dark for a few seconds at login, while one session handed over to the other |
 | The package | Installed and turned on with `pumpface-setup` on the real system. In a container with systemd: installed, reinstalled and purged, and only a member of the group could connect |
 
 **Untested:** making a release; the designer with Rust 1.93, the oldest version the project claims; other
