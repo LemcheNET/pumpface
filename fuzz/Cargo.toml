@@ -1,0 +1,81 @@
+[package]
+name = "pumpface-fuzz"
+description = "Feeds pumpface broken input, to find crashes"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+arbitrary = { version = "1", features = ["derive"] }
+base64 = "0.23"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+libfuzzer-sys = "0.4"
+pumpface-core = { path = "../crates/core" }
+pumpface-panel = { path = "../crates/panel" }
+pumpface-render = { path = "../crates/render" }
+pumpface-screen = { path = "../crates/screen" }
+pumpface-sensors = { path = "../crates/sensors" }
+rustix = { version = "1", features = ["net"] }
+tempfile = "3"
+
+# Not part of the workspace: it needs a nightly compiler.
+[workspace]
+
+[[bin]]
+name = "layout"
+path = "fuzz_targets/layout.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "draw"
+path = "fuzz_targets/draw.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "png"
+path = "fuzz_targets/png.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "import"
+path = "fuzz_targets/import.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "hub"
+path = "fuzz_targets/hub.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "kernel"
+path = "fuzz_targets/kernel.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "handover"
+path = "fuzz_targets/handover.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "editor"
+path = "fuzz_targets/editor.rs"
+test = false
+doc = false
+bench = false

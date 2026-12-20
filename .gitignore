@@ -1,0 +1,8 @@
+target/
+dist/
+*.log
+*.tmp
+/preview*.png
+# EDIDs and backups from one computer
+/local/
+.qmlls.ini

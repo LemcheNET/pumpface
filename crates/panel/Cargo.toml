@@ -1,0 +1,19 @@
+[package]
+name = "pumpface-panel"
+description = "Draws on a leased display, and hands the lease from the broker to the daemon"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+drm.workspace = true
+rustix.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

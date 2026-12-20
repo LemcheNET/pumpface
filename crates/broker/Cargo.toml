@@ -1,0 +1,22 @@
+[package]
+name = "pumpface-broker"
+description = "Leases the panel from the compositor and hands it to pumpfaced"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "pumpface-broker"
+path = "src/main.rs"
+
+[dependencies]
+pumpface-panel.workspace = true
+rustix.workspace = true
+wayland-client.workspace = true
+wayland-protocols.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,41 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.93"
+license = "MIT"
+repository = "https://github.com/LemcheNET/pumpface"
+publish = false
+
+[workspace.dependencies]
+base64 = "0.23"
+cosmic-text = "0.19.0"
+cxx = "1"
+cxx-qt = "0.10"
+cxx-qt-build = "0.10"
+cxx-qt-lib = { version = "0.10", features = ["qt_gui", "qt_qml", "qt_quickcontrols"] }
+cxx-qt-lib-extras = "0.10"
+drm = "0.15"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+jiff = { version = "1.1", default-features = false, features = ["std", "tz-system", "tzdb-zoneinfo"] }
+pumpface-core = { path = "crates/core" }
+pumpface-panel = { path = "crates/panel" }
+pumpface-render = { path = "crates/render" }
+pumpface-screen = { path = "crates/screen" }
+pumpface-sensors = { path = "crates/sensors" }
+rustix = { version = "1", features = ["event", "fs", "net", "process"] }
+serde = { version = "1", features = ["derive"] }
+serde-saphyr = "3.1.0"
+serde_json = "1"
+tempfile = "3"
+thiserror = "2"
+tiny-skia = "0.12.0"
+wayland-client = "0.31"
+wayland-protocols = { version = "0.32", features = ["client", "staging"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"

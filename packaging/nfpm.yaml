@@ -1,0 +1,54 @@
+# The pumpface .deb, built with nfpm (https://nfpm.goreleaser.com) by tools/build-deb.sh, which puts
+# the libraries that the programs need in the place of @LIBRARIES@.
+name: pumpface
+arch: amd64
+platform: linux
+version: ${VERSION}
+version_schema: semver
+section: utils
+priority: optional
+maintainer: LemcheNET <https://github.com/LemcheNET>
+description: |
+  Status display for the LCD on a CPU cooler's pump, with a designer for KDE.
+  pumpface shows temperatures, loads and the time on the Corsair iCUE LINK 5"
+  LCD: at the login screen, in the session and while it is locked. The mouse
+  and windows stay off the panel. You design the screen by dragging widgets
+  onto a canvas. After installing, run: pumpface-setup on
+homepage: https://github.com/LemcheNET/pumpface
+license: MIT
+
+depends:
+  - "@LIBRARIES@"
+  - fonts-noto-core | fonts-dejavu-core
+  - qml6-module-org-kde-desktop
+  - qml6-module-org-kde-kirigami
+  - qml6-module-qtcore
+  - qml6-module-qtquick-controls
+  - qml6-module-qtquick-dialogs
+  - qml6-module-qtquick-layouts
+  - sudo
+  - systemd
+recommends:
+  - kwin-wayland
+  - sddm
+
+contents:
+  - {src: ./target/release/pumpfaced, dst: /usr/bin/pumpfaced, file_info: {mode: 0755}}
+  - {src: ./target/release/pumpface-broker, dst: /usr/bin/pumpface-broker, file_info: {mode: 0755}}
+  - {src: ./target/release/pumpface-designer, dst: /usr/bin/pumpface-designer, file_info: {mode: 0755}}
+  - {src: ./packaging/pumpface-setup, dst: /usr/bin/pumpface-setup, file_info: {mode: 0755}}
+  - {src: ./packaging/pumpfaced.service, dst: /usr/lib/systemd/system/pumpfaced.service, file_info: {mode: 0644}}
+  - {src: ./packaging/pumpface-broker.service, dst: /usr/lib/systemd/user/pumpface-broker.service, file_info: {mode: 0644}}
+  - {src: ./packaging/pumpface-greeter.service, dst: /usr/lib/systemd/user/pumpface-greeter.service, file_info: {mode: 0644}}
+  - {src: ./packaging/pumpface.sysusers, dst: /usr/lib/sysusers.d/pumpface.conf, file_info: {mode: 0644}}
+  - {src: ./packaging/net.lemche.pumpface.desktop, dst: /usr/share/applications/net.lemche.pumpface.desktop, file_info: {mode: 0644}}
+  - {src: ./branding/svg/pumpface-app-icon.svg, dst: /usr/share/icons/hicolor/scalable/apps/pumpface.svg, file_info: {mode: 0644}}
+  - {src: ./layouts/quantum.yaml, dst: /usr/share/pumpface/quantum.yaml, file_info: {mode: 0644}}
+  - {src: ./README.md, dst: /usr/share/doc/pumpface/README.md, file_info: {mode: 0644}}
+  - {src: ./LICENSE, dst: /usr/share/doc/pumpface/copyright, file_info: {mode: 0644}}
+  - {src: ./dist/THIRD-PARTY.txt, dst: /usr/share/doc/pumpface/THIRD-PARTY.txt, file_info: {mode: 0644}}
+
+scripts:
+  postinstall: ./packaging/scripts/postinstall.sh
+  preremove: ./packaging/scripts/preremove.sh
+  postremove: ./packaging/scripts/postremove.sh

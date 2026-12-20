@@ -1,0 +1,74 @@
+name: Test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # A library can get an advisory without any change here.
+    - cron: "37 4 * * 3"
+
+permissions:
+  contents: read
+
+env:
+  RUST_VERSION: 1.99.1
+  NIGHTLY: nightly-2026-10-20
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Rust and Qt
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal --component clippy,rustfmt
+          rustup default "$RUST_VERSION"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq g++ lld shellcheck qt6-base-dev qt6-declarative-dev fonts-noto-core \
+            qml6-module-org-kde-desktop qml6-module-org-kde-kirigami qml6-module-qtcore qml6-module-qttest \
+            qml6-module-qtquick-controls qml6-module-qtquick-dialogs qml6-module-qtquick-layouts
+      - name: Formatting, clippy, tests and shellcheck
+        run: make test
+
+  oldest:
+    name: test (oldest Rust)
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and test everything without Qt
+        run: |
+          version=$(sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml)
+          rustup toolchain install "$version" --profile minimal
+          cargo "+$version" test --locked --workspace --exclude pumpface-designer
+
+  audit:
+    name: audit
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Known holes, licences and origin of every library
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          cargo "+$RUST_VERSION" install --locked --version 0.20.2 cargo-deny
+          make audit
+
+  fuzz:
+    name: fuzz
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: A short round with every target
+        run: |
+          rustup toolchain install "$NIGHTLY" --profile minimal --component rust-src
+          cargo "+$NIGHTLY" install --locked --version 0.13.2 cargo-fuzz
+          make fuzz TIME=60

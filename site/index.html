@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pumpface: a status display for the LCD on your CPU cooler</title>
+<meta name="description" content="pumpface shows temperatures, loads and the time on the LCD of a CPU cooler's pump, on KDE Plasma: at the login screen, on the desktop and while it is locked.">
+<link rel="icon" type="image/svg+xml" href="pumpface.svg">
+<style>
+  :root {
+    --bg: #f7f7f5; --fg: #1c1d1f; --muted: #5d6066; --card: #ffffff; --line: #e3e3df;
+    --accent: #3b6fd8; --accent-fg: #ffffff; --code: #eeeeea;
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #16171a; --fg: #ececec; --muted: #a2a5ab; --card: #1f2024; --line: #2d2f34;
+            --accent: #7aa2f7; --accent-fg: #0d1117; --code: #26282d; }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 17px/1.6 system-ui, -apple-system, "Segoe UI", "Noto Sans", Ubuntu, sans-serif; }
+  a { color: var(--accent); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  header.top { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; text-decoration: none; color: var(--fg); }
+  .brand img { width: 32px; height: 32px; }
+  nav a { color: var(--muted); text-decoration: none; margin-left: 22px; font-size: 15px; }
+  nav a:hover { color: var(--fg); }
+
+  .hero { display: grid; grid-template-columns: 1.5fr 1fr; gap: 48px; align-items: center; padding: 48px 0 64px; }
+  .hero h1 { font-size: clamp(34px, 4.6vw, 52px); line-height: 1.08; letter-spacing: -0.02em; margin: 0 0 18px; }
+  .hero p.lead { font-size: 19px; color: var(--muted); margin: 0 0 28px; max-width: 34em; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-block; padding: 12px 20px; border-radius: 10px; font-weight: 600; text-decoration: none; font-size: 16px; }
+  .btn.primary { background: var(--accent); color: var(--accent-fg); }
+  .btn.secondary { border: 1px solid var(--line); color: var(--fg); background: var(--card); }
+  .shot { border-radius: var(--radius); border: 1px solid var(--line); box-shadow: 0 18px 50px rgba(0,0,0,.14);
+          width: 100%; max-width: 300px; height: auto; display: block; margin: 0 auto; }
+
+  section { padding: 56px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 30px; letter-spacing: -0.01em; margin: 0 0 10px; }
+  .sub { color: var(--muted); margin: 0 0 32px; max-width: 42em; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+  .card h3 { margin: 0 0 8px; font-size: 18px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15.5px; }
+
+  ol.steps { counter-reset: step; list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; max-width: 760px; }
+  ol.steps li { counter-increment: step; position: relative; padding: 18px 20px 18px 64px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+  ol.steps li::before { content: counter(step); position: absolute; left: 20px; top: 17px; width: 30px; height: 30px; border-radius: 50%;
+                        background: var(--accent); color: var(--accent-fg); font-weight: 700; display: grid; place-items: center; font-size: 15px; }
+  ol.steps strong { display: block; margin-bottom: 4px; }
+  pre, code { font-family: ui-monospace, "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: 14.5px; }
+  pre { background: var(--code); padding: 12px 14px; border-radius: 10px; overflow-x: auto; margin: 10px 0 0; }
+  :not(pre) > code { background: var(--code); padding: 1px 6px; border-radius: 6px; }
+
+  dl.faq { max-width: 780px; margin: 0; }
+  dl.faq dt { font-weight: 650; margin-top: 22px; }
+  dl.faq dd { margin: 6px 0 0; color: var(--muted); }
+
+  footer { border-top: 1px solid var(--line); padding: 28px 0 48px; color: var(--muted); font-size: 14px; }
+  footer p { margin: 6px 0; }
+
+  @media (max-width: 820px) {
+    .hero { grid-template-columns: 1fr; padding-top: 24px; }
+    .grid { grid-template-columns: 1fr; }
+    nav a:not(.gh) { display: none; }
+  }
+  .wide { max-width: 828px; margin-top: 8px; }
+  .note { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius); padding: 16px 20px; margin: 24px 0 0; max-width: 34em; font-size: 15.5px; }
+  .grid + .sub { margin-top: 28px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#">
+      <img src="pumpface.svg" alt="" width="32" height="32">
+      pumpface
+    </a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#designer">Designer</a>
+      <a href="#requirements">Requirements</a>
+      <a href="#faq">Questions</a>
+      <a class="gh" href="https://github.com/LemcheNET/pumpface">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1>Your readings on the pump, from the login screen on.</h1>
+      <p class="lead">pumpface shows temperatures, loads and the time on the LCD of a CPU cooler's pump. It takes the
+        panel away from the desktop, so the mouse and windows stay off it, and it keeps running while the screen is
+        locked. For KDE Plasma on Linux.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/LemcheNET/pumpface#readme">Read more on GitHub</a>
+        <a class="btn secondary" href="#requirements">What you need</a>
+      </div>
+      <p class="note"><strong>Not released yet.</strong> pumpface is in early development. It runs on the computer it
+        was made for; other computers need a change to how they start that pumpface cannot make yet.</p>
+    </div>
+    <img class="shot" src="panel.png" width="720" height="1280"
+         alt="The sample layout with made-up readings: clock, temperature dials, coolant, pump speed, power, a load graph and memory bars.">
+  </div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <h2>A status display, not a monitor</h2>
+    <p class="sub">To Linux, the LCD on the pump is an ordinary monitor: the desktop extends onto it and the mouse
+      disappears into it. pumpface gives it to a background service instead.</p>
+    <div class="grid">
+      <div class="card"><h3>Always on</h3><p>The panel works at the login screen, on the desktop and while the screen is locked.</p></div>
+      <div class="card"><h3>Out of the way</h3><p>The panel is not part of the desktop. The mouse and windows cannot reach it.</p></div>
+      <div class="card"><h3>Your readings</h3><p>Processor, graphics card, memory and power supply from the kernel; coolant and pump speed from OpenLinkHub.</p></div>
+      <div class="card"><h3>Pictures and themes</h3><p>Five themes, and a JPEG, PNG or WebP picture behind the widgets, darkened as much as you like.</p></div>
+      <div class="card"><h3>A plain file</h3><p>The layout is readable YAML. It holds data only and cannot run commands.</p></div>
+      <div class="card"><h3>Local only</h3><p>The service has almost no rights and can reach only your own computer. No telemetry and no update check.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="designer">
+  <div class="wrap">
+    <h2>Drag, drop, save</h2>
+    <p class="sub">Put dials, graphs, bars, a clock and text on a canvas with live readings. The panel changes when you
+      save, and the version before is kept.</p>
+    <img class="shot wide" src="designer.png" width="828" height="864"
+         alt="The designer: the layout on a canvas, with its theme and background colour beside it.">
+  </div>
+</section>
+
+<section id="requirements">
+  <div class="wrap">
+    <h2>What you need</h2>
+    <p class="sub">pumpface was made for one panel and has been tested on one computer.</p>
+    <div class="grid">
+      <div class="card"><h3>The panel</h3><p>The Corsair iCUE LINK 5&quot; LCD (720×1280), connected with DisplayPort.</p></div>
+      <div class="card"><h3>The desktop</h3><p>KDE Plasma 6 on Wayland. The package is for Ubuntu 26.04 and its flavours, on amd64.</p></div>
+      <div class="card"><h3>A changed start</h3><p>The kernel must be told, as the computer starts, that the panel is not part of the desktop. There is no general tool for this yet.</p></div>
+    </div>
+    <p class="sub">From the first release on, pumpface comes from the
+      <a href="https://products.lemche.net/#apt">apt repository of all Lemche.NET products</a>. Until then you can
+      <a href="https://github.com/LemcheNET/pumpface#install">build the package yourself</a>.</p>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2>Questions</h2>
+    <dl class="faq">
+      <dt>Does it work with other panels?</dt>
+      <dd>Not tested. The layouts and the designer do not depend on the panel, but taking another one over from the desktop has not been tried.</dd>
+      <dt>Does it work on GNOME or other desktops?</dt>
+      <dd>Not tested. pumpface asks the compositor to lend it the panel, and has been tried only with KWin, the one in KDE Plasma.</dd>
+      <dt>Does it need iCUE or Windows?</dt>
+      <dd>No. The panel is driven over DisplayPort. <a href="https://github.com/jurkovic-nikola/OpenLinkHub">OpenLinkHub</a> is needed only for the coolant temperature and the pump speed.</dd>
+      <dt>Does it change the login screen?</dt>
+      <dd>No. A small helper runs beside it, and the login screen appears whether the helper works or not.</dd>
+    </dl>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>pumpface is open source under the MIT licence · <a href="https://github.com/LemcheNET/pumpface">LemcheNET/pumpface</a></p>
+    <p>pumpface is an independent project. It is not made, endorsed or supported by Corsair. "Corsair" and "iCUE" are
+      trademarks of their owner.</p>
+  </div>
+</footer>
+</body>
+</html>

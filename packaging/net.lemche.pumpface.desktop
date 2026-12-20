@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=pumpface
+GenericName=Pump Display Designer
+Comment=9:16 LCD display designer and manager for Corsair iCUE LINK
+Exec=pumpface-designer
+Icon=pumpface
+Categories=System;Monitor;Qt;KDE;
+Keywords=lcd;pump;aio;corsair;sensors;temperature;

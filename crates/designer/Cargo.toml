@@ -1,0 +1,38 @@
+[package]
+name = "pumpface-designer"
+description = "Edits pumpface layouts on a canvas, in a KDE window"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+base64.workspace = true
+jiff.workspace = true
+cxx.workspace = true
+cxx-qt.workspace = true
+cxx-qt-lib.workspace = true
+cxx-qt-lib-extras.workspace = true
+image.workspace = true
+pumpface-core.workspace = true
+pumpface-screen.workspace = true
+pumpface-sensors.workspace = true
+
+[build-dependencies]
+cxx-qt-build.workspace = true
+
+[dev-dependencies]
+pumpface-render.workspace = true
+tempfile.workspace = true
+
+# Qt wants the main thread, which the usual test harness does not give.
+[[test]]
+name = "editing"
+harness = false
+
+# Not the workspace's lints: the bridge to Qt cannot do without unsafe code. It is all in view.rs.
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"

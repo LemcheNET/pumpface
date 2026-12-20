@@ -1,0 +1,20 @@
+[package]
+name = "pumpface-screen"
+description = "Loads a pumpface layout file and draws it, for the daemon and the designer"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+jiff.workspace = true
+pumpface-core.workspace = true
+pumpface-render.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

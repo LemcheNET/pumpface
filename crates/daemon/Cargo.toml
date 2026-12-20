@@ -1,0 +1,26 @@
+[package]
+name = "pumpfaced"
+description = "Draws the active layout on the panel"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "pumpfaced"
+path = "src/main.rs"
+
+[dependencies]
+jiff.workspace = true
+pumpface-panel.workspace = true
+pumpface-screen.workspace = true
+pumpface-sensors.workspace = true
+rustix.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

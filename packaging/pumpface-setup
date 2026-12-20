@@ -1,0 +1,142 @@
+#!/bin/bash
+# Turn pumpface on for this computer and this user, after the package is installed.
+#
+#   pumpface-setup on       start it now and at every boot (also to add another user)
+#   pumpface-setup status   show whether it runs and draws
+#   pumpface-setup off      stop it and keep it from starting; your layout is kept
+set -euo pipefail
+export LC_ALL=C
+
+LAYOUT=/var/lib/pumpface-layout/layout.yaml
+SAMPLE=/usr/share/pumpface/quantum.yaml
+# Its members may hand over the panel. The package makes it.
+GROUP=pumpface
+DAEMON=/usr/bin/pumpfaced
+# Files of tools/install.sh, from before there was a package. They would hide the package's.
+OLD=(/etc/systemd/system/pumpfaced.service /etc/systemd/user/pumpface-broker.service
+  /etc/systemd/user/pumpface-greeter.service /usr/local/bin/pumpfaced /usr/local/bin/pumpface-broker)
+
+say() { printf '%s\n' "$*"; }
+stop() { printf 'STOPPED: %s\n' "$*" >&2; exit 1; }
+
+# The log of the daemon since it last started. $1 is the text to wait for, $2 the seconds to wait.
+daemon_says() {
+  local run tries=$(($2 * 5))
+  while ((tries-- > 0)); do
+    run=$(systemctl show -p InvocationID --value pumpfaced.service)
+    if [[ -n $run ]] && sudo journalctl --no-pager -o cat "_SYSTEMD_INVOCATION_ID=$run" | grep -qF "$1"; then return 0; fi
+    sleep 0.2
+  done
+  return 1
+}
+
+# Whether this user's background services are in the group yet. They get their groups when their manager
+# starts, which can be long before this login.
+session_has_group() {
+  local manager number
+  manager=$(systemctl show -p MainPID --value "user@$(id -u).service")
+  number=$(getent group "$GROUP" | cut -d: -f3)
+  grep -qE "^Groups:(.*[[:space:]])?$number([[:space:]]|\$)" "/proc/$manager/status"
+}
+
+is_member() { id -nG "$1" | tr ' ' '\n' | grep -qx "$GROUP"; }
+
+turn_off() {
+  systemctl --user disable --now pumpface-broker.service 2> /dev/null || true
+  sudo systemctl --global disable pumpface-greeter.service 2> /dev/null || true
+  sudo systemctl disable --now pumpfaced.service 2> /dev/null || true
+}
+
+on() {
+  local source=$SAMPLE check old=() file user answer users=()
+  [[ $EUID -ne 0 ]] || stop "run it as yourself; it asks for sudo when it needs it"
+  if [[ -e $LAYOUT ]]; then source=$LAYOUT; fi
+  check=$(mktemp -d)
+  "$DAEMON" --layout "$source" --picture "$check/picture.png" || { rm -r "$check"; stop "$source cannot be shown"; }
+  rm -r "$check"
+  for file in "${OLD[@]}"; do if [[ -e $file ]]; then old+=("$file"); fi; done
+
+  # You and the login screen. Others can join the group as well.
+  getent group "$GROUP" > /dev/null || stop "the group $GROUP is missing; install the package again"
+  for user in "$(id -un)" sddm; do
+    if id -u "$user" > /dev/null 2>&1 && ! is_member "$user"; then users+=("$user"); fi
+  done
+  cat <<TEXT
+This starts pumpface now and at every boot:
+  the group $GROUP, whose members may hand over the panel: $(if ((${#users[@]})); then echo "adds ${users[*]}"; else echo "you are in it"; fi)
+  $LAYOUT $([[ -e $LAYOUT ]] && echo "is kept as it is" || echo "is made, and is yours to edit")
+  pumpfaced draws on the panel, for the login screen too; SDDM's settings are not changed
+TEXT
+  if ((${#old[@]})); then printf 'It removes the files of an installation without the package:\n'; printf '  %s\n' "${old[@]}"; fi
+  read -r -p "Type yes to go on: " answer
+  [[ $answer == yes ]] || stop "nothing was changed"
+  sudo -v || stop "no sudo, nothing was changed"
+
+  trap 'trap - EXIT; echo "FAILED. The log of the daemon:" >&2; sudo journalctl -u pumpfaced.service -n 15 --no-pager -o cat >&2 || true; turn_off; echo "Turned off again." >&2; exit 1' EXIT
+  if ((${#old[@]})); then
+    turn_off
+    sudo rm -f "${old[@]}"
+  fi
+  for user in "${users[@]}"; do sudo usermod -aG "$GROUP" "$user"; done
+  if [[ ! -e $LAYOUT ]]; then
+    sudo install -d -o "$(id -u)" -g "$(id -g)" -m 0755 "$(dirname "$LAYOUT")"
+    install -m 0644 "$source" "$LAYOUT"
+  fi
+  sudo systemctl daemon-reload
+  sudo systemctl enable --quiet pumpfaced.service
+  sudo systemctl restart pumpfaced.service
+  daemon_says "waiting for the panel" 10 || exit 1
+  sudo systemctl --global enable --quiet pumpface-greeter.service
+  systemctl --user daemon-reload
+  systemctl --user reenable --quiet pumpface-broker.service
+
+  if ! grep -q 'drm.edid_firmware=' /proc/cmdline; then
+    trap - EXIT
+    say
+    say "READY, but the panel is still an ordinary monitor: the kernel must first be told otherwise at boot."
+    say "See /usr/share/doc/pumpface/README.md, under Installing."
+    return
+  fi
+  systemctl --user restart pumpface-broker.service
+  if ! session_has_group; then
+    trap - EXIT
+    say
+    say "READY. Restart the computer once: until then your session is not in the group $GROUP,"
+    say "and the panel stays dark."
+    return
+  fi
+  daemon_says "drawing on the panel" 15 || exit 1
+  trap - EXIT
+  say
+  say "DONE. pumpface draws on the panel, and starts by itself from now on."
+  say "Change the layout with pumpface in the application menu."
+}
+
+status() {
+  local ok=0
+  if systemctl --quiet is-active pumpfaced.service; then say "OK    the daemon runs"; else say "WRONG the daemon does not run"; ok=1; fi
+  if systemctl --user --quiet is-active pumpface-broker.service; then say "OK    the broker runs"; else say "WRONG the broker does not run"; ok=1; fi
+  if [[ $(systemctl --global is-enabled pumpface-greeter.service 2> /dev/null) == enabled ]]; then say "OK    the login screen's broker is enabled"; else say "OFF   the login screen's broker"; fi
+  if session_has_group; then say "OK    your session is in the group $GROUP"; else say "WRONG your session is not in the group $GROUP; run pumpface-setup on, then restart the computer"; ok=1; fi
+  if grep -q 'drm.edid_firmware=' /proc/cmdline; then say "OK    this boot sets the panel's EDID"; else say "WRONG this boot does not set the panel's EDID"; ok=1; fi
+  say "The latest from each:"
+  journalctl -b -u pumpfaced.service -n 3 --no-pager -o short || true
+  journalctl --user -b -u pumpface-broker.service -n 3 --no-pager -o short || true
+  return "$ok"
+}
+
+off() {
+  local answer
+  [[ $EUID -ne 0 ]] || stop "run it as yourself; it asks for sudo when it needs it"
+  read -r -p "Stop pumpface and keep it from starting? Your layout is kept. Type yes to go on: " answer
+  [[ $answer == yes ]] || stop "nothing was changed"
+  sudo -v || stop "no sudo, nothing was changed"
+  turn_off
+  say "You stay in the group $GROUP. To leave it: sudo gpasswd --delete $(id -un) $GROUP"
+  say "DONE. To turn it on again: pumpface-setup on"
+}
+
+case ${1-} in
+  on | status | off) "$1" ;;
+  *) sed -n '2,6s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; exit 2 ;;
+esac

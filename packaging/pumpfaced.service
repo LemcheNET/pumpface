@@ -1,0 +1,48 @@
+[Unit]
+Description=Status display on the pump's LCD
+Documentation=https://github.com/LemcheNET/pumpface
+# Made by pumpface-setup.
+ConditionPathExists=/var/lib/pumpface-layout/layout.yaml
+
+[Service]
+ExecStart=/usr/bin/pumpfaced --layout /var/lib/pumpface-layout/layout.yaml --socket /run/pumpface/handover.sock --group
+Restart=on-failure
+RestartSec=2
+
+# A user of its own that exists only while the service runs, with no rights to speak of.
+DynamicUser=yes
+# Only members of this group can open the folder with the socket, and so hand over the panel.
+Group=pumpface
+RuntimeDirectory=pumpface
+RuntimeDirectoryMode=0750
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+# The display arrives as an open file from the broker, so the daemon needs no device of its own.
+PrivateDevices=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectProc=invisible
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+# OpenLinkHub on this computer, and nothing else.
+RestrictAddressFamilies=AF_UNIX AF_INET
+IPAddressDeny=any
+IPAddressAllow=localhost
+MemoryMax=256M
+TasksMax=16
+
+[Install]
+WantedBy=multi-user.target

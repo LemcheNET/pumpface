@@ -1,0 +1,1 @@
+{"devices":{"a":{"GetDevice":{"devices":{"0":{"AIO":true,"rpm":2180,"temperature":38.5},"1":{"rpm":900}}}},"b":{"GetDevice":null}}}

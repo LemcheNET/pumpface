@@ -1,0 +1,3 @@
+version: 1
+name: Stretch
+background: {image: {file: b.png, fit: stretch}}

@@ -1,0 +1,18 @@
+[Unit]
+Description=Hand the pump's LCD to pumpfaced at the login screen
+Documentation=https://github.com/LemcheNET/pumpface
+# Enabled for every user, but it runs only for the login screen's. SDDM itself is not changed: the
+# login screen appears whether this service works or not.
+ConditionUser=sddm
+# Keep trying: this starts before the login screen's compositor, and ends when that does.
+StartLimitIntervalSec=0
+
+[Service]
+Environment=WAYLAND_DISPLAY=wayland-0
+ExecStart=/usr/bin/pumpface-broker --socket /run/pumpface/handover.sock
+Restart=on-failure
+RestartSec=1
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

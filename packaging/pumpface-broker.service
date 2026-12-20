@@ -1,0 +1,18 @@
+[Unit]
+Description=Hand the pump's LCD to pumpfaced
+Documentation=https://github.com/LemcheNET/pumpface
+# Not graphical-session.target: after a quick logout and login that can stay active, and then it does
+# not start its services again. Plasma's own target stops and starts with every session.
+PartOf=plasma-core.target
+After=plasma-kwin_wayland.service
+# Keep trying: the compositor may need a moment after login.
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=/usr/bin/pumpface-broker
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=plasma-core.target
