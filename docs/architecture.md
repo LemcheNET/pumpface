@@ -173,5 +173,4 @@ hands over control of a display, so it needs the closest review.
 
 ## Next steps
 
-1. The first release, in the LemcheNET apt repository.
-2. Setting the EDID from the package, for computers other than the maintainer's.
+1. Setting the EDID from the package, for computers other than the maintainer's.
